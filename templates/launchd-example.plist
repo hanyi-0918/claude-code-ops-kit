@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  A nightly launchd job whose every run lands in the run ledger, without editing the job itself.
+  1. Replace the three CHANGE-ME values. 2. Save as ~/Library/LaunchAgents/com.example.rotate-covers.plist
+  3. launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.example.rotate-covers.plist
+  Check:  launchctl list | grep com.example      Run now: launchctl kickstart gui/$(id -u)/com.example.rotate-covers
+  Stop:   launchctl bootout gui/$(id -u)/com.example.rotate-covers
+-->
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.example.rotate-covers</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/python3</string><string>-I</string>
+    <string>/CHANGE-ME/claude-code-ops-kit/opskit/wrap.py</string>
+    <string>--task</string><string>rotate-covers</string>
+    <string>--timeout</string><string>3600</string>
+    <string>--</string>
+    <string>/CHANGE-ME/your_job.sh</string>
+  </array>
+  <key>EnvironmentVariables</key><dict><key>OPSKIT_HOME</key><string>/Users/CHANGE-ME/.ops-kit</string></dict>
+  <key>StartCalendarInterval</key><dict><key>Hour</key><integer>3</integer><key>Minute</key><integer>40</integer></dict>
+  <key>Nice</key><integer>10</integer>
+  <key>StandardOutPath</key><string>/tmp/rotate-covers.log</string>
+  <key>StandardErrorPath</key><string>/tmp/rotate-covers.log</string>
+</dict></plist>

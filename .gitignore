@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+app/build/
+*.app
+.ops-kit*/
+*.jsonl
+.env*

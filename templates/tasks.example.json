@@ -1,0 +1,23 @@
+{
+  "tasks": [
+    {
+      "id": "nightly-sort",
+      "name": "夜间整理（Claude 定时任务）",
+      "runner": "Claude 定时任务",
+      "at": "02:30",
+      "every_h": 24,
+      "slo": {"done_by": "04:00", "max_minutes": 60},
+      "runbook": "docs/runbook-example.md#nightly-sort"
+    },
+    {
+      "id": "rotate-covers",
+      "name": "每晚批处理（launchd 脚本）",
+      "runner": "launchd",
+      "label": "com.example.rotate-covers",
+      "at": "03:40",
+      "every_h": 24,
+      "slo": {"done_by": "04:30", "max_minutes": 30, "max_failed_items": 5, "min_items": 1000},
+      "runbook": "docs/runbook-example.md#rotate-covers"
+    }
+  ]
+}

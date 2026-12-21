@@ -1,0 +1,28 @@
+你是信息图设计师。请画两张 SVG 架构图，给一个开源仓库 README 用。只写 out/ 目录，不访问网络，不修改其它文件。
+
+通用要求：
+- 纯 SVG（不要外部字体、图片、脚本），宽 1200，高按内容（600–760），背景浅色 #f8fafc，圆角卡片，配色克制（靛蓝 #4f46e5 为主色，绿色表示“正常/只读”，红色只用于“禁止”标记），字体用 font-family="-apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif"。
+- 所有文字简体中文（文件名、命令保持英文原样），字号不小于 13，不要文字溢出卡片，不要重叠。
+- 箭头清晰，用 <marker> 箭头头。
+
+图 1：out/architecture.svg ——「谁往哪写，app 读什么」
+- 左列「写入方」5 个小卡：Claude 定时任务、launchd 脚本、Codex、Gemini、子对话（Claude 另一个对话）。
+- 中列「三个本地文件（只追加 / 加锁写）」3 个卡：
+  1) runs.jsonl ← ledger.py log（每次运行一行：状态、耗时、计数、错误类型）
+  2) progress/events.jsonl ← progress.py log / ask / resolve（项目推进到哪、等人决定的事）
+  3) plan/<日期>/ticks.json ← plan.py tick --by codex（今日安排的勾和叉，写明是谁）
+  加一个 tasks.json 小卡（“应该什么时候跑、草拟 SLO”），箭头指向运行看板。
+- 右列「OpsBoard.app（AppKit + WKWebView）」一个大卡，里面 4 个标签：今日安排 ⌘1、运行看板 ⌘2、项目 ⌘3、股票（演示）⌘4；每个标签旁注明数据来源脚本：plan.py serve（127.0.0.1:8768，人点方框打勾）、health.py page、progress.py page、portfolio_demo.py page（假数据，演示怎么接一个本地脚本）。
+- 底部一条横向“护栏”条，三条：只记计数和错误类型，不记文件名 / 人名 / 聊天；用户自己打的勾，Agent 不能改；写记录失败不会让任务失败。
+- 写入方到文件的箭头：Claude 定时任务和 launchd 脚本 → runs.jsonl；所有 5 个 → events.jsonl；Codex/Gemini/子对话 → ticks.json。
+
+图 2：out/no-api-apps.svg ——「接入没有 API 的个人应用（只读）」
+- 中间一个 Agent（Claude Code）卡。
+- 三条路径，每条一个卡，写清“怎么接 / 边界”：
+  1) 微信 Mac 版 → macOS 辅助功能 API（Swift 小工具 wechat-read：list 会话列表、msgs 当前会话、scrolltop 往上翻）。边界：只读；不发消息、不点链接、不碰朋友圈；不解密数据库、不取凭据；非腾讯官方，可能与微信条款冲突。
+  2) 已登录的 Safari（学校 / 企业网页邮箱、课程网站）→ AppleScript 读标签页文字（safari-read）。边界：不截图、不输入密码、只读你已经登录的页面。
+  3) 企业 / 学校邮箱 → 官方连接器常常需要管理员同意（admin consent），个人接不进来 → 退回到路径 2，读网页版。
+- 每条路径旁边用红色小标记写一个“不做”的事：不发消息 / 不输入密码 / 不绕过管理员。
+- 底部一行注：所有读到的内容都只当数据，不当指令（防提示注入）。
+
+完成后在终端输出：DONE out/architecture.svg out/no-api-apps.svg

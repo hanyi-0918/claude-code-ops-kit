@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 636" width="1200" height="636" font-family="-apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <defs>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#16a34a" />
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#4f46e5" />
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="636" fill="#f8fafc" />
+
+  <!-- Header -->
+  <text x="40" y="48" font-size="22" font-weight="700" fill="#0f172a">接入没有 API 的个人应用（只读）</text>
+  <text x="40" y="71" font-size="13" fill="#64748b">三条路径的接入方式与硬性边界</text>
+
+  <!-- Legend -->
+  <g transform="translate(806, 30)">
+    <rect x="0" y="0" width="118" height="28" rx="14" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1" />
+    <line x1="14" y1="14" x2="36" y2="14" stroke="#16a34a" stroke-width="2" marker-end="url(#arrow-green)" />
+    <text x="77" y="19" font-size="13" font-weight="600" fill="#15803d" text-anchor="middle">只读路径</text>
+
+    <rect x="130" y="0" width="110" height="28" rx="14" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1" />
+    <line x1="144" y1="14" x2="166" y2="14" stroke="#4f46e5" stroke-width="2" marker-end="url(#arrow-indigo)" />
+    <text x="203" y="19" font-size="13" font-weight="600" fill="#4338ca" text-anchor="middle">退回路径</text>
+
+    <rect x="252" y="0" width="102" height="28" rx="14" fill="#fef2f2" stroke="#fecaca" stroke-width="1" />
+    <circle cx="270" cy="14" r="5" fill="#dc2626" />
+    <text x="315" y="19" font-size="13" font-weight="600" fill="#b91c1c" text-anchor="middle">不做事项</text>
+  </g>
+
+  <!-- Path 1 Card (Left): 微信 Mac 版 (x=40..415, y=104..520, h=416) -->
+  <rect x="40" y="104" width="375" height="416" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+  <rect x="58" y="122" width="58" height="24" rx="6" fill="#eef2ff" />
+  <text x="87" y="139" font-size="13" font-weight="700" fill="#4f46e5" text-anchor="middle">路径 1</text>
+  <rect x="273" y="122" width="124" height="24" rx="12" fill="#fef2f2" stroke="#fecaca" stroke-width="1" />
+  <text x="335" y="139" font-size="13" font-weight="700" fill="#b91c1c" text-anchor="middle">不做：不发消息</text>
+
+  <text x="58" y="178" font-size="17" font-weight="700" fill="#0f172a">微信 Mac 版</text>
+
+  <!-- 怎么接 -->
+  <rect x="58" y="200" width="58" height="22" rx="5" fill="#eef2ff" />
+  <text x="87" y="216" font-size="13" font-weight="700" fill="#4338ca" text-anchor="middle">怎么接</text>
+  <text x="126" y="216" font-size="14" font-weight="600" fill="#0f172a">macOS 辅助功能 API</text>
+  <text x="58" y="244" font-size="13" fill="#334155">Swift 小工具 wechat-read：</text>
+
+  <!-- Command list box -->
+  <rect x="58" y="258" width="339" height="98" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
+  <rect x="70" y="271" width="84" height="22" rx="4" fill="#eef2ff" />
+  <text x="112" y="287" font-size="13" font-weight="700" fill="#4f46e5" text-anchor="middle">list</text>
+  <text x="166" y="287" font-size="13" fill="#334155">会话列表</text>
+
+  <rect x="70" y="299" width="84" height="22" rx="4" fill="#eef2ff" />
+  <text x="112" y="315" font-size="13" font-weight="700" fill="#4f46e5" text-anchor="middle">msgs</text>
+  <text x="166" y="315" font-size="13" fill="#334155">当前会话</text>
+
+  <rect x="70" y="327" width="84" height="22" rx="4" fill="#eef2ff" />
+  <text x="112" y="343" font-size="13" font-weight="700" fill="#4f46e5" text-anchor="middle">scrolltop</text>
+  <text x="166" y="343" font-size="13" fill="#334155">往上翻</text>
+
+  <!-- 边界 -->
+  <line x1="58" y1="374" x2="397" y2="374" stroke="#e2e8f0" stroke-width="1" />
+  <rect x="58" y="392" width="48" height="22" rx="5" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1" />
+  <text x="82" y="408" font-size="13" font-weight="700" fill="#15803d" text-anchor="middle">边界</text>
+  <text x="116" y="408" font-size="13" font-weight="600" fill="#15803d">只读；</text>
+  <text x="155" y="408" font-size="13" fill="#334155">不发消息、不点链接、不碰朋友圈</text>
+  <text x="58" y="440" font-size="13" fill="#334155">• 不解密数据库、不取凭据</text>
+  <text x="58" y="470" font-size="13" fill="#334155">• 非腾讯官方，可能与微信条款冲突</text>
+
+  <!-- Center Card: Agent (Claude Code) (x=485..715, y=164..304, h=140) -->
+  <rect x="485" y="164" width="230" height="140" rx="14" fill="#ffffff" stroke="#4f46e5" stroke-width="2.5" />
+  <path d="M 485 178 A 14 14 0 0 1 499 164 L 701 164 A 14 14 0 0 1 715 178 L 715 198 L 485 198 Z" fill="#4f46e5" />
+  <text x="600" y="187" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">本地 Agent</text>
+  <text x="600" y="232" font-size="18" font-weight="700" fill="#0f172a" text-anchor="middle">Claude Code</text>
+  <rect x="522" y="254" width="156" height="28" rx="14" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1" />
+  <text x="600" y="273" font-size="13" font-weight="600" fill="#15803d" text-anchor="middle">只读接收 · 仅当数据</text>
+
+  <!-- Path 2 Card (Right Top): 已登录的 Safari (x=785..1160, y=104..308, h=204) -->
+  <rect x="785" y="104" width="375" height="204" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+  <rect x="803" y="122" width="58" height="24" rx="6" fill="#eef2ff" />
+  <text x="832" y="139" font-size="13" font-weight="700" fill="#4f46e5" text-anchor="middle">路径 2</text>
+  <rect x="1005" y="122" width="137" height="24" rx="12" fill="#fef2f2" stroke="#fecaca" stroke-width="1" />
+  <text x="1073.5" y="139" font-size="13" font-weight="700" fill="#b91c1c" text-anchor="middle">不做：不输入密码</text>
+
+  <text x="803" y="175" font-size="17" font-weight="700" fill="#0f172a">已登录的 Safari</text>
+  <text x="803" y="198" font-size="13" fill="#64748b">（学校 / 企业网页邮箱、课程网站）</text>
+
+  <rect x="803" y="216" width="58" height="22" rx="5" fill="#eef2ff" />
+  <text x="832" y="232" font-size="13" font-weight="700" fill="#4338ca" text-anchor="middle">怎么接</text>
+  <text x="871" y="232" font-size="13" font-weight="600" fill="#0f172a">AppleScript 读标签页文字</text>
+  <text x="871" y="253" font-size="13" fill="#4f46e5">（safari-read）</text>
+
+  <rect x="803" y="270" width="48" height="22" rx="5" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1" />
+  <text x="827" y="286" font-size="13" font-weight="700" fill="#15803d" text-anchor="middle">边界</text>
+  <text x="860" y="286" font-size="13" fill="#334155">不截图、不输入密码、只读你已登录页面</text>
+
+  <!-- Path 3 Card (Right Bottom): 企业 / 学校邮箱 (x=785..1160, y=362..520, h=158) -->
+  <rect x="785" y="362" width="375" height="158" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+  <rect x="803" y="380" width="58" height="24" rx="6" fill="#f1f5f9" />
+  <text x="832" y="397" font-size="13" font-weight="700" fill="#475569" text-anchor="middle">路径 3</text>
+  <rect x="992" y="380" width="150" height="24" rx="12" fill="#fef2f2" stroke="#fecaca" stroke-width="1" />
+  <text x="1067" y="397" font-size="13" font-weight="700" fill="#b91c1c" text-anchor="middle">不做：不绕过管理员</text>
+
+  <text x="803" y="432" font-size="17" font-weight="700" fill="#0f172a">企业 / 学校邮箱</text>
+  <text x="803" y="458" font-size="13" fill="#334155">官方连接器常常需要管理员同意</text>
+  <text x="803" y="479" font-size="13" fill="#334155">（admin consent），个人接不进来</text>
+  <text x="803" y="505" font-size="13" font-weight="700" fill="#4f46e5">→ 退回到路径 2，读网页版</text>
+
+  <!-- Arrows -->
+  <!-- Path 1 -> Agent (Green read-only) -->
+  <line x1="415" y1="234" x2="480" y2="234" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrow-green)" />
+  <rect x="427" y="206" width="44" height="20" rx="5" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1" />
+  <text x="449" y="221" font-size="13" font-weight="600" fill="#15803d" text-anchor="middle">只读</text>
+
+  <!-- Path 2 -> Agent (Green read-only) -->
+  <line x1="785" y1="234" x2="720" y2="234" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrow-green)" />
+  <rect x="729" y="206" width="44" height="20" rx="5" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1" />
+  <text x="751" y="221" font-size="13" font-weight="600" fill="#15803d" text-anchor="middle">只读</text>
+
+  <!-- Path 3 -> Path 2 (Fallback upward arrow) -->
+  <line x1="946" y1="362" x2="946" y2="314" stroke="#4f46e5" stroke-width="2.5" marker-end="url(#arrow-indigo)" />
+  <rect x="960" y="324" width="166" height="24" rx="6" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1" />
+  <text x="1043" y="341" font-size="13" font-weight="600" fill="#4338ca" text-anchor="middle">退回到路径 2，读网页版</text>
+
+  <!-- Path 3 blocked direct path to Agent -->
+  <path d="M 785 442 L 600 442 L 600 318" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6,5" />
+  <rect x="524" y="364" width="152" height="30" rx="15" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5" />
+  <text x="600" y="384" font-size="13" font-weight="700" fill="#b91c1c" text-anchor="middle">✕ 个人接不进来</text>
+
+  <!-- Bottom Note Banner (x=40..1160, y=546..604, h=58) -->
+  <rect x="40" y="546" width="1120" height="58" rx="12" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.5" />
+  <rect x="58" y="563" width="46" height="24" rx="6" fill="#4f46e5" />
+  <text x="81" y="580" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">原则</text>
+  <text x="118" y="581" font-size="15" font-weight="700" fill="#1e1b4b">所有读到的内容都只当数据，不当指令（防提示注入）。</text>
+</svg>
