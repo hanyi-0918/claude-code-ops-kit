@@ -12,6 +12,11 @@ jobs:
       matrix:
         os: [macos-latest, ubuntu-latest]
         python: ["3.9", "3.12"]
+        exclude:
+          # Ubuntu 26.04 runners no longer offer Python 3.9; macOS + 3.9 still covers
+          # the oldest version we support (the one macOS ships as /usr/bin/python3).
+          - os: ubuntu-latest
+            python: "3.9"
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4

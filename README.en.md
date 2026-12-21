@@ -292,7 +292,7 @@ skills/            four SKILL.md files
 templates/         tasks.json, launchd plist, scheduled-task prompt, runbook, drill
 docs/              runbook example, how to schedule tasks, limits & workarounds, diagrams
 demo/              demo-data generator
-tests/             unittest, Python 3.9 / 3.12 × macOS / Ubuntu
+tests/             unittest: Python 3.9 and 3.12 on macOS, 3.12 on Ubuntu
 ```
 
 ## 🧪 Tests
@@ -319,7 +319,7 @@ python3 -m unittest discover -s tests
 - `wechat-read` depends on the element names of the Chinese UI of WeChat for Mac; it works on the author's version. **The code in this repo hasn't been re-run against a live WeChat yet**, and will likely need changes when WeChat updates.
 - The SLOs are drafted from the author's two weeks of data — don't copy the thresholds as-is.
 - "Missed run" is inferred from `every_h` and doesn't understand schedules like "weekdays only."
-- The CI config is written but hasn't actually run on GitHub yet.
+- CI only tests the command-line tools and page generation, not the app or the WeChat / Safari readers (those need a real Mac session).
 - The app, the pages and the CLI messages are Chinese-only for now.
 
 ---

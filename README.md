@@ -292,7 +292,7 @@ skills/            四个 SKILL.md
 templates/         tasks.json、launchd plist、定时任务提示词、runbook、演练
 docs/              runbook 示例、定时任务怎么排、局限与绕法、图
 demo/              演示数据生成器
-tests/             unittest，Python 3.9 / 3.12 × macOS / Ubuntu
+tests/             unittest：macOS 跑 Python 3.9 和 3.12，Ubuntu 跑 3.12
 ```
 
 ## 🧪 测试
@@ -319,7 +319,7 @@ python3 -m unittest discover -s tests
 - `wechat-read` 依赖微信 Mac 版中文界面的元素名，作者那一版能用；**本仓库的这一版代码还没在开着的微信上重新跑过一遍**，换版本很可能要改。
 - SLO 是按作者两周的数据草拟的，别直接照抄阈值。
 - 「漏跑」靠 `every_h` 推算，不认识「只在工作日跑」这种日程。
-- CI 配置写好了，还没在 GitHub 上真正跑过。
+- CI 只测命令行和页面生成，不测 app 和微信 / Safari 工具（这些要真机）。
 
 ---
 
