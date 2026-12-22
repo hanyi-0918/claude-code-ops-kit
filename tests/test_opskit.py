@@ -117,6 +117,17 @@ class ProgressTests(HomeTestCase):
         self.assertEqual(state["asks_open"], [])
         self.assertEqual(state["asks_closed"][0]["answer"], "example.org")
 
+    def test_order_reorders_and_keeps_unnamed(self):
+        for pid in ("a", "b", "c", "d"):
+            self.command("add", "--id", pid, "--name", pid.upper())
+        self.command("log", "--project", "b", "--stage", "写", "--status", "doing")
+        self.command("order", "--set", "c,nope,a,c")
+        self.assertEqual(list(progress.load_projects()), ["c", "a", "b", "d"])
+        self.assertEqual(progress.state("b")["current"]["name"], "写")   # events untouched
+        html = open(progress.render_page(os.path.join(os.environ["OPSKIT_HOME"], "cache")), encoding="utf-8").read()
+        self.assertLess(html.index("data-id='c'"), html.index("data-id='a'"))
+        self.assertIn("id=sortbtn", html)
+
     def test_unknown_project_exits_cleanly(self):
         result = subprocess.run(
             [sys.executable, "-B", progress.__file__, "log", "--project", "unknown",

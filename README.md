@@ -88,7 +88,7 @@ git clone <本仓库地址> && cd claude-code-ops-kit
   - `progress/events.jsonl`：项目推进到哪、谁在等人决定什么。
   - `plan/<日期>/ticks.json`：今日安排的勾和叉，写明是谁打的。
 - `tasks.json`：你声明「应该有哪些任务、什么时候跑、草拟 SLO 是什么」。
-- `运行看板.app`：AppKit + WKWebView，四个标签页各跑一个只读的 Python 脚本生成 HTML。脚本 30 秒没出结果就放弃，不会卡住程序。
+- `运行看板.app`：AppKit + WKWebView，四个标签页各跑一个 Python 脚本生成 HTML（只读；唯一的例外是在「项目」页拖动排序时存顺序）。脚本 30 秒没出结果就放弃，不会卡住程序。
 
 ---
 
@@ -120,6 +120,7 @@ git clone <本仓库地址> && cd claude-code-ops-kit
 
 - 总览每个项目一行：阶段进度条、现在在哪一步（卡住的标红）、等你决定几件、离截止几天、最后是谁更新的。
 - 点进去看详情：阶段时间线、按 Agent 分开的活动、待决定的问题。
+- 右上角「↕ 排序」：按住一行上下拖（或选中一行按 ↑ ↓），不重要的拖到后面，松手就保存（程序调 `progress.py order --set …`，改写 `projects.json` 的顺序）。
 - 它**只记账，不派活**：谁做什么还是主 Agent 说了算。交给 Codex / Gemini 的活，主 Agent 检查过结果后替它记一行。
 
 ### ⌘4 股票（演示）：怎么接一个你自己的本地脚本
