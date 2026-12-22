@@ -7,7 +7,8 @@
 //
 // The tab contract: run `<python> -I <script> page --out <cache>` (30 s timeout); the script prints the
 // path of the HTML it wrote as its last line; exit 0 = show it, otherwise show the output as an error.
-// Read-only: the app never writes your data; it only starts the plan server and runs page scripts.
+// The app never writes your data itself; it starts the plan server and runs page scripts. The one write it
+// asks for: after you drag projects on the 项目 tab (↕ 排序), it runs `progress.py order --set …`.
 //
 // Data folder: `--home DIR` launch argument, else $OPSKIT_HOME, else ~/.ops-kit.
 //   open OpsBoard.app --args --home ~/.ops-kit-demo
@@ -43,7 +44,7 @@ struct Tab {
     var status = ""
 }
 
-final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKScriptMessageHandler {
     var window: NSWindow!
     var seg: NSSegmentedControl!
     var container = NSView()
@@ -62,6 +63,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
             w.translatesAutoresizingMaskIntoConstraints = false
             tabs[i].web = w
         }
+        tabs[2].web.configuration.userContentController.add(self, name: "projOrder")   // 项目 tab: drag to reorder
         buildMenu()
         seg = NSSegmentedControl(labels: tabs.map { $0.title }, trackingMode: .selectOne, target: self, action: #selector(segChanged))
         for i in tabs.indices { seg.setWidth(118, forSegment: i) }
@@ -117,6 +119,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     func updateTitle() {
         let t = tabs[seg.selectedSegment]
         window.title = t.status.isEmpty ? t.title : "\(t.title) · \(t.status)"
+    }
+
+    // The 项目 page sends "id1,id2,…" after a drag; ids are checked before they reach the command line.
+    func userContentController(_ c: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.name == "projOrder", let s = message.body as? String,
+              s.range(of: "^[A-Za-z0-9_.,-]{0,4000}$", options: .regularExpression) != nil else { return }
+        let script = kitDir + "/opskit/progress.py"
+        DispatchQueue.global(qos: .utility).async {
+            let (ok, out) = self.run([script, "order", "--set", s])
+            if !ok { NSLog("OpsBoard: project order not saved: \(out)") }
+        }
     }
 
     func run(_ args: [String], timeout: Double = 30) -> (Bool, String) {

@@ -88,7 +88,7 @@ The core idea in one sentence: **writers only append (or lock-write) local files
   - `progress/events.jsonl`: how far a project has gotten, who is waiting on whose decision.
   - `plan/<date>/ticks.json`: the ticks and crosses on today's plan, recording who made them.
 - `tasks.json`: you declare "what tasks should exist, when they run, and what the draft SLO is."
-- `OpsBoard.app`: AppKit + WKWebView; each of the four tabs runs a read-only Python script that generates HTML. If a script doesn't produce output within 30 seconds, it's abandoned so the app never hangs.
+- `OpsBoard.app`: AppKit + WKWebView; each of the four tabs runs a Python script that generates HTML (read-only; the one exception is saving the order when you drag projects on the Projects tab). If a script doesn't produce output within 30 seconds, it's abandoned so the app never hangs.
 
 ---
 
@@ -120,6 +120,7 @@ The core idea in one sentence: **writers only append (or lock-write) local files
 
 - One row per project at a glance: stage progress bar, current step (blocked ones in red), how many decisions are waiting on you, days to deadline, and who updated it last.
 - Click in for details: stage timeline, activity split by Agent, and open questions awaiting a decision.
+- "↕ 排序" (Sort) button, top right: drag a row up or down (or press ↑ ↓ on a selected row) to push less important projects down; it saves when you let go (the app runs `progress.py order --set …`, which rewrites the order of `projects.json`).
 - It **only keeps the books, it never assigns work**: who does what is still up to the main Agent. For work handed to Codex / Gemini, the main Agent reviews the result and records a line on its behalf.
 
 ### ⌘4 Stocks (Demo): Wiring in Your Own Local Script

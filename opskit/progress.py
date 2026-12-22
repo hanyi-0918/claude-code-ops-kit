@@ -16,6 +16,7 @@ Commands (all print one line and exit 0, even when the write fails)::
     progress.py ask --project blog --question "域名用哪个？"        # something only the human can decide
     progress.py resolve --project blog --id q1 --answer "用 .dev"
     progress.py list | show --project blog
+    progress.py order --set blog,thesis,...                        # project order (the 排序 button saves this)
     progress.py page --out DIR                                     # HTML for the app, prints the path
 
 Rules: one sentence per note (<=160 chars, longer is cut); never passwords,
@@ -92,6 +93,14 @@ def state(pid: str, projects: dict | None = None) -> dict:
             "recent": notes[-12:][::-1], "last": last}
 
 
+def set_order(ids: list) -> list:
+    """Rewrite projects.json in the given order. Projects not named keep their order, after the named ones."""
+    P = load_projects()
+    ids = [i for i in dict.fromkeys(ids) if i in P]
+    save_projects({**{i: P[i] for i in ids}, **{k: v for k, v in P.items() if k not in ids}})
+    return ids
+
+
 def _need(projects, pid):
     if pid not in projects:
         print(f"[progress] 不认识的项目 {pid!r}；先 list 看看，或用 add 登记", file=sys.stderr)
@@ -115,7 +124,7 @@ def render_page(out_dir: str) -> str:
         upd = ago(parse_ts(s["last"]["t"]), ref) + f" · {esc(s['last']['agent'])}" if s["last"] else "—"
         stuck = "<span class='pill crit'>卡住</span> " if blocked else ""
         rows.append(
-            f"<tr class=row onclick=\"location.hash='p={esc(s['id'])}'\"><td><b>{esc(s['name'])}</b><div class=mute>{esc(s['id'])}</div></td>"
+            f"<tr class=row data-id='{esc(s['id'])}' tabindex=0><td><span class=grip aria-hidden=true>⋮⋮</span><b>{esc(s['name'])}</b><div class=mute>{esc(s['id'])}</div></td>"
             f"<td style='min-width:140px'><div class=bar><i style='width:{pct}%'></i></div><span class=mute>{s['done']}/{len(s['stages_state'])}</span></td>"
             f"<td>{stuck}{esc(cur)}</td><td>{asks}</td><td>{dl}</td><td class=mute>{upd}</td></tr>")
     overview = ("<table><tr><th>项目</th><th>阶段</th><th>现在</th><th></th><th>截止</th><th>最近更新</th></tr>"
@@ -135,13 +144,44 @@ def render_page(out_dir: str) -> str:
 <h2>等你决定</h2><div class=card><ul>{asks}</ul></div>
 <h2>最近动态（谁做了什么）</h2><div class=card><ul>{rec or '<li class=mute>还没有</li>'}</ul></div></section>""")
 
-    body = (f"<section id=ov><h1>项目</h1><div class=sub>所有 Agent 往同一个 events.jsonl 记进度 · "
-            f"{len(S)} 个项目 · 等你决定 {sum(len(s['asks_open']) for s in S)} 件</div>"
+    sort_btn = "<button id=sortbtn type=button title='点了以后上下拖动项目行'>↕ 排序</button>" if len(S) > 1 else ""
+    body = (f"<section id=ov><div class=head><div><h1>项目</h1><div class=sub>所有 Agent 往同一个 events.jsonl 记进度 · "
+            f"{len(S)} 个项目 · 等你决定 {sum(len(s['asks_open']) for s in S)} 件</div></div>{sort_btn}</div>"
+            "<p class=hint>按住一行上下拖，或选中一行按 ↑ ↓；松手就保存。Esc 退出。</p>"
             f"<div class=card style='margin-top:12px'>{overview}</div></section>" + "".join(details))
-    css = ".detail{display:none}tr.row{cursor:pointer}tr.row:hover{background:rgba(79,70,229,.06)}ul{margin:0;padding-left:18px}li{margin:4px 0}"
+    css = (".detail{display:none}tr.row{cursor:pointer}tr.row:hover{background:rgba(79,70,229,.06)}ul{margin:0;padding-left:18px}li{margin:4px 0}"
+           ".head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}"
+           "#sortbtn{font:inherit;font-size:13px;padding:5px 12px;border-radius:8px;border:1px solid rgba(127,127,127,.35);background:transparent;color:inherit;cursor:pointer}"
+           "body.sorting #sortbtn{background:#4f46e5;border-color:#4f46e5;color:#fff}"
+           ".hint,.grip{display:none}.hint{font-size:12.5px;opacity:.7;margin:6px 0 0}.grip{opacity:.5;margin-right:6px;letter-spacing:-2px}"
+           "body.sorting .hint{display:block}body.sorting .grip{display:inline}body.sorting tr.row{cursor:grab;user-select:none}"
+           "tr.row.drag{background:rgba(79,70,229,.14)}"
+           "#toast{position:fixed;right:16px;bottom:14px;padding:6px 12px;border-radius:8px;font-size:12.5px;background:#4f46e5;color:#fff;display:none}")
+    # Sorting: drag a row (or ↑ ↓ on a focused row). In OpsBoard.app the new order goes to the app through
+    # window.webkit.messageHandlers.projOrder, and the app runs `progress.py order --set ...`.
+    # Opened in a plain browser there is no such channel, so it only says so.
     js = """function route(){const m=location.hash.match(/p=([^&]+)/);document.getElementById('ov').style.display=m?'none':'block';
 document.querySelectorAll('.detail').forEach(d=>d.style.display=(m&&d.id==='d-'+decodeURIComponent(m[1]))?'block':'none');}
-addEventListener('hashchange',route);route();"""
+addEventListener('hashchange',route);route();
+let sorting=false,drag=null;const toast=document.createElement('div');toast.id='toast';document.body.appendChild(toast);
+function say(m){toast.textContent=m;toast.style.display='block';clearTimeout(say.t);say.t=setTimeout(()=>toast.style.display='none',1800);}
+function save(){const ids=[...document.querySelectorAll('#ov tr.row')].map(r=>r.dataset.id);
+const b=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.projOrder;
+if(b){b.postMessage(ids.join(','));say('顺序已保存');}else say('浏览器里打开时存不了顺序，请在 OpsBoard.app 里排');}
+function toggle(){sorting=!sorting;document.body.classList.toggle('sorting',sorting);document.getElementById('sortbtn').textContent=sorting?'✓ 排好了':'↕ 排序';}
+document.addEventListener('click',e=>{if(e.target.closest('#sortbtn')){toggle();return;}if(sorting)return;
+const r=e.target.closest('tr.row');if(r&&!e.target.closest('a'))location.hash='p='+encodeURIComponent(r.dataset.id);});
+document.addEventListener('mousedown',e=>{if(!sorting||e.button!==0)return;const r=e.target.closest('tr.row');if(!r)return;
+e.preventDefault();drag={r,moved:false};r.classList.add('drag');});
+document.addEventListener('mousemove',e=>{if(!drag)return;const el=document.elementFromPoint(e.clientX,e.clientY);const h=el&&el.closest('tr.row');
+if(!h||h===drag.r||h.parentNode!==drag.r.parentNode)return;const b=h.getBoundingClientRect();
+h.parentNode.insertBefore(drag.r,e.clientY>(b.top+b.bottom)/2?h.nextElementSibling:h);drag.moved=true;});
+document.addEventListener('mouseup',()=>{if(!drag)return;drag.r.classList.remove('drag');const m=drag.moved;drag=null;if(m)save();});
+document.addEventListener('keydown',e=>{const r=e.target.closest&&e.target.closest('tr.row');
+if(sorting&&r&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();const n=e.key==='ArrowUp'?r.previousElementSibling:r.nextElementSibling;
+if(n&&n.classList.contains('row')){r.parentNode.insertBefore(r,e.key==='ArrowUp'?n:n.nextElementSibling);r.focus();save();}return;}
+if(!sorting&&r&&e.key==='Enter')location.hash='p='+encodeURIComponent(r.dataset.id);
+if(e.key==='Escape'&&sorting)toggle();});"""
     data = {"projects": [{"id": s["id"], "asks_open": len(s["asks_open"]), "done": s["done"], "stages": len(s["stages_state"])} for s in S]}
     os.makedirs(out_dir, exist_ok=True)
     f = os.path.join(out_dir, "projects.html")
@@ -172,6 +212,7 @@ def main(argv=None) -> int:
             s.add_argument("--id", required=True); s.add_argument("--answer", required=True)
     sub.add_parser("list")
     sh = sub.add_parser("show"); sh.add_argument("--project", required=True)
+    od = sub.add_parser("order"); od.add_argument("--set", required=True, help="comma-separated project ids, top to bottom")
     pg = sub.add_parser("page"); pg.add_argument("--out", required=True)
     a = ap.parse_args(argv)
 
@@ -212,6 +253,9 @@ def main(argv=None) -> int:
                 print(f"  [{STATUS.get(x['status'], x['status'])}] {x['name']}  {x.get('note', '')}")
             for q in s["asks_open"]:
                 print(f"  ? {q['id']} {q['q']}")
+        elif a.cmd == "order":
+            ids = set_order([x.strip() for x in a.set.split(",") if x.strip()])
+            print(f"[progress] 顺序已存：{len(ids)} 个项目")
         elif a.cmd == "page":
             print(render_page(a.out))
     except SystemExit:
