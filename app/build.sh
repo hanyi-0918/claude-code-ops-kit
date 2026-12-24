@@ -25,5 +25,22 @@ cat > "$APP/Contents/Info.plist" <<EOF
   <key>OpsKitDir</key><string>$KIT</string>
 </dict></plist>
 EOF
-codesign --force --sign - "$APP" >/dev/null 2>&1 || true   # ad-hoc sign so Gatekeeper lets a local build run
+# Signing. By default the build is ad-hoc signed so Gatekeeper lets a local build run.
+# Ad-hoc signatures change on every build, so macOS treats each rebuild as a new app and
+# asks again for folder access (Downloads, Documents, ...). To keep those grants across
+# rebuilds, create a self-signed code-signing certificate once (Keychain Access ->
+# Certificate Assistant -> Create a Certificate, type "Code Signing") and pass its name
+# or SHA-1 hash:  OPSBOARD_SIGN_ID="My Local Signing" ./app/build.sh
+SIGN_ID="${OPSBOARD_SIGN_ID:-}"
+if [ -n "$SIGN_ID" ] && security find-identity -p codesigning 2>/dev/null | grep -qF "$SIGN_ID"; then
+  codesign --force --sign "$SIGN_ID" "$APP" >/dev/null 2>&1 || {
+    echo "codesign with \"$SIGN_ID\" failed; falling back to ad-hoc" >&2
+    codesign --force --sign - "$APP" >/dev/null 2>&1 || true
+  }
+else
+  if [ -n "$SIGN_ID" ]; then
+    echo "OPSBOARD_SIGN_ID=\"$SIGN_ID\" not found in the keychain; using ad-hoc signing" >&2
+  fi
+  codesign --force --sign - "$APP" >/dev/null 2>&1 || true
+fi
 echo "$APP"

@@ -321,6 +321,7 @@ python3 -m unittest discover -s tests
 - SLO 是按作者两周的数据草拟的，别直接照抄阈值。
 - 「漏跑」靠 `every_h` 推算，不认识「只在工作日跑」这种日程。
 - CI 只测命令行和页面生成，不测 app 和微信 / Safari 工具（这些要真机）。
+- `app/build.sh` 默认用临时签名（ad-hoc），每次重新编译签名都会变，macOS 会把新版当成另一个程序，重新问「下载」「文稿」等文件夹的权限。想编译后不再问：在钥匙串访问里建一张自签的「代码签名」证书，编译时用 `OPSBOARD_SIGN_ID="证书名或 SHA-1" ./app/build.sh`。
 
 ---
 
