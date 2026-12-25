@@ -321,6 +321,7 @@ python3 -m unittest discover -s tests
 - The SLOs are drafted from the author's two weeks of data — don't copy the thresholds as-is.
 - "Missed run" is inferred from `every_h` and doesn't understand schedules like "weekdays only."
 - CI only tests the command-line tools and page generation, not the app or the WeChat / Safari readers (those need a real Mac session).
+- `app/build.sh` signs ad-hoc by default. An ad-hoc signature changes on every build, so macOS treats each rebuild as a new app and asks again for folder access (Downloads, Documents, ...). To keep those grants across rebuilds, create a self-signed "Code Signing" certificate in Keychain Access and build with `OPSBOARD_SIGN_ID="<certificate name or SHA-1>" ./app/build.sh`.
 - The app, the pages and the CLI messages are Chinese-only for now.
 
 ---
